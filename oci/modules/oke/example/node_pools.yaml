@@ -1,0 +1,35 @@
+# ------------------------------------------------------------------
+# OKE example: OKE node pools
+# ------------------------------------------------------------------
+#
+# One entry per OKE worker node pool. The key is the pool name (also used as
+# the `scope` node label). Fields:
+#   desired_size     : initial node count (autoscaler adjusts thereafter)
+#   min_size         : autoscaler lower bound
+#   max_size         : autoscaler upper bound
+#   instance_type    : OCI compute shape
+#   ocpus            : OCPUs per node (Flex shapes)
+#   memory           : memory in GB per node (Flex shapes)
+#   subnet           : subnet name; must match a key in subnet_ids
+#   boot_volume_size : boot volume size in GB (optional; overrides the default)
+
+node_pools:
+  devops:
+    desired_size: 2
+    min_size: 2
+    max_size: 3
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 2
+    memory: 8
+    subnet: devops-subnet
+    boot_volume_size: 80
+
+  workload:
+    desired_size: 2
+    min_size: 2
+    max_size: 3
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 2
+    memory: 8
+    subnet: workload-subnet
+    boot_volume_size: null

@@ -1,0 +1,53 @@
+# ------------------------------------------------------------------
+# IAM example: IAM groups, users and policies
+# IAM definition — groups, users, dynamic_groups, policies
+# ------------------------------------------------------------------
+# ${compartment_id} is replaced with var.compartment_id by the module.
+
+# ------------------------------------------------------------------
+# Groups
+# ------------------------------------------------------------------
+groups:
+  ocir-group-test:
+    description: "Users with OCIR repo access (push/pull images)"
+
+# ------------------------------------------------------------------
+# Users
+# ------------------------------------------------------------------
+users:
+  # Test user exercising all credential features.
+  platform-credentials-test:
+    description: "Test user for IAM credential features"
+    auth_token: true          # auth token (in Vault)
+    api_key: true             # RSA API signing key (private key in Vault)
+    customer_secret_key: true # S3-compatible access key (in Vault)
+    disable_console: true     # service account — no console login
+
+  github-actions-ocir-test:
+    description: "GitHub Actions service user for OCIR"
+    groups:
+      - ocir-group-test
+    auth_token: true # auth token (in Vault)
+
+# ------------------------------------------------------------------
+# Dynamic Groups
+# ------------------------------------------------------------------
+dynamic_groups:
+  app-instances:
+    description: "All compute instances in the compartment"
+    matching_rule: "ALL {instance.compartment.id = '${compartment_id}'}"
+
+# ------------------------------------------------------------------
+# Policies
+# ------------------------------------------------------------------
+policies:
+  kms-access-test:
+    description: "Allow application compute instances to use KMS keys and read Vault secrets in the compartment"
+    statements:
+      - "Allow dynamic-group app-instances to use keys in compartment id ${compartment_id}"
+      - "Allow dynamic-group app-instances to read secret-family in compartment id ${compartment_id}"
+      
+  ocir-group-test:
+    description: "Allow users in ocir-group to manage OCIR container repositories tenancy-wide"
+    statements:
+      - "Allow group ocir-group to manage repos in tenancy"

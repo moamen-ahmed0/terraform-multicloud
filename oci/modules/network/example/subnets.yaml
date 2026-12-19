@@ -1,0 +1,63 @@
+# ------------------------------------------------------------------
+# Network example: subnets
+# ------------------------------------------------------------------
+#
+# Each subnet CIDR = cidrsubnet(vcn_cidr, newbits, netnum).
+# VCN base: 10.0.0.0/16
+#
+# newbits -> prefix size                      | netnum -> block index (start IP = netnum x block_size)
+#   4  -> /20  -> 4,096 IPs   (workers, pods) |
+#   8  -> /24  ->   256 IPs   (db, devops)    |
+#   11 -> /27  ->    32 IPs   (LBs)           |
+#   12 -> /28  ->    16 IPs   (control-plane) |
+#
+# VCN address map:
+#   10.0.0.0   - 10.0.1.255    -> /28 reservation  (32 slots; cp/cloudflare/proxy use slots 0-2)
+#   10.0.2.0   - 10.0.4.255    -> /27 reservation  (24 slots; LBs use slots 0-1)
+#   10.0.5.0   - 10.0.19.255   -> free (runway for future /27 / /28)
+#   10.0.20.0  - 10.0.23.255   -> /24 subnets      (public / devops / database / observability)
+#   10.0.25.0  - 10.0.191.255  -> free (runway for future /24)
+#   10.0.192.0 - 10.0.207.255  -> workload-subnet  (/20, OKE nodes)
+#   10.0.208.0 - 10.0.223.255  -> pods-subnet      (/20, VCN-native pod IPs)
+#   10.0.224.0 - 10.0.255.255  -> free (runway for future /20+)
+
+subnets:
+  # -- /28 block -- reserved for up to 32 /28 subnets in 10.0.0.0/23 --
+  cp-subnet:         { newbits: 12, netnum: 0, is_private: true } # 10.0.0.0/28    (0  - 15)
+  cloudflare-subnet: { newbits: 12, netnum: 1, is_private: true } # 10.0.0.16/28   (16 - 31)
+
+  # -- /27 block -- reserved for up to 24 /27 subnets across 10.0.2.0 - 10.0.4.255 --
+  public-lb-subnet:   { newbits: 11, netnum: 16, is_private: false } # 10.0.2.0/27    (0  - 31)
+  internal-lb-subnet: { newbits: 11, netnum: 17, is_private: true }  # 10.0.2.32/27   (32 - 63)
+
+  # -- /24 block (10.0.20.0 - 10.0.23.255) -- /24s start at netnum=20 --
+  public-subnet:        { newbits: 8, netnum: 20, is_private: false } # 10.0.20.0/24  (0 - 255)
+  devops-subnet:        { newbits: 8, netnum: 21, is_private: true }  # 10.0.21.0/24  (0 - 255)
+  database-subnet:      { newbits: 8, netnum: 22, is_private: true }  # 10.0.22.0/24  (0 - 255)
+  observability-subnet: { newbits: 8, netnum: 23, is_private: true }  # 10.0.23.0/24  (0 - 255)
+
+  # -- /20 block -- two adjacent /20s for OKE worker nodes and VCN-native pod IPs --
+  workload-subnet: { newbits: 4, netnum: 12, is_private: true } # 10.0.192.0/20  (4096 IPs) <- worker nodes
+  pods-subnet:     { newbits: 4, netnum: 13, is_private: true } # 10.0.208.0/20  (4096 IPs) <- pod IPs
+
+# =============================================================================
+# Associations (route table -> subnets)
+# =============================================================================
+#
+# Maps each route table to the subnets attached to it. The top-level keys are
+# route table names and must match a route table defined in the module
+# (public / private). Each list holds subnet names, which must match
+# keys from the `subnets:` block above. A subnet belongs to exactly one table.
+associations:
+  private:
+    - cp-subnet
+    - cloudflare-subnet
+    - internal-lb-subnet
+    - database-subnet
+    - observability-subnet
+    - devops-subnet
+    - workload-subnet
+    - pods-subnet
+  public:
+    - public-subnet
+    - public-lb-subnet

@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------
+# Staging: subnets
+# ------------------------------------------------------------------
+# Subnets carved from the first VCN CIDR with cidrsubnet(cidr, newbits, netnum).
+# The IPs in the comments are for 10.10.0.0/16.
+subnets:
+  # /28 — small fixed-size subnets
+  cp-subnet:         { newbits: 12, netnum: 0, is_private: true } # OKE API endpoint
+  cloudflare-subnet: { newbits: 12, netnum: 1, is_private: true } # Cloudflare Tunnel VM
+
+  # /27 — load balancers
+  public-lb-subnet:   { newbits: 11, netnum: 16, is_private: false }
+  internal-lb-subnet: { newbits: 11, netnum: 17, is_private: true }
+
+  # /24 — general purpose
+  public-subnet:        { newbits: 8, netnum: 20, is_private: false }
+  devops-subnet:        { newbits: 8, netnum: 21, is_private: true }
+  database-subnet:      { newbits: 8, netnum: 22, is_private: true }
+  observability-subnet: { newbits: 8, netnum: 23, is_private: true }
+
+  # /20 — Kubernetes nodes and pods
+  workload-subnet: { newbits: 4, netnum: 12, is_private: true } # worker nodes
+  pods-subnet:     { newbits: 4, netnum: 13, is_private: true } # pod IPs (VCN-native)
+
+associations:
+  private:
+    - cp-subnet
+    - cloudflare-subnet
+    - internal-lb-subnet
+    - database-subnet
+    - observability-subnet
+    - devops-subnet
+    - workload-subnet
+    - pods-subnet
+  public:
+    - public-subnet
+    - public-lb-subnet

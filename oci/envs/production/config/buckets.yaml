@@ -1,0 +1,7 @@
+# ------------------------------------------------------------------
+# Production: Object Storage buckets
+# ------------------------------------------------------------------
+# Bucket names are used as written, so they include the environment.
+buckets:
+  - production-uploads
+  - production-backups

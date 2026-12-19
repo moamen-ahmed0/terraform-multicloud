@@ -1,0 +1,7 @@
+# ------------------------------------------------------------------
+# Object Storage example: Object Storage buckets
+# ------------------------------------------------------------------
+
+buckets:
+  - frontend-site
+  - user-uploads

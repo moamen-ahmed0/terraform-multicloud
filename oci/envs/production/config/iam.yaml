@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------
+# Production: IAM groups, users and policies
+# ------------------------------------------------------------------
+# Group, user and dynamic-group names are used as written, so they include the
+# environment. Policy names get the environment prefix from the module.
+groups:
+  production-ci-ocir:
+    description: "CI pipelines that push and pull container images"
+
+users:
+  production-github-actions:
+    description: "GitHub Actions service user for OCIR"
+    groups:
+      - production-ci-ocir
+    auth_token: true      # stored in the vault
+    disable_console: true # service account: no console login
+
+policies:
+  ci-ocir:
+    description: "Let CI manage container repositories in this compartment"
+    statements:
+      - "Allow group production-ci-ocir to manage repos in compartment id ${compartment_id}"

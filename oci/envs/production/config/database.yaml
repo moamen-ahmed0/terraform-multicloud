@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------
+# Production: databases
+# ------------------------------------------------------------------
+
+mysql:
+  app:
+    scope: app
+    subnet_id: database-subnet
+    shape_name: MySQL.4
+    mysql_version: 8.4.9
+    storage: 100
+    max_storage: 500
+    is_highly_available: true
+    backup_enabled: true
+    backup_retention_days: 30
+    backup_window: "01:00"         # UTC
+    pitr_enabled: true
+    maintenance_window: "Sun 03:00" # UTC
+    is_delete_protected: true

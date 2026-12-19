@@ -1,0 +1,165 @@
+# ------------------------------------------------------------------
+# Database example: databases
+# ------------------------------------------------------------------
+#
+# ──────────────────────────────────────────────────────────────────
+# Schema (per MySQL entry)
+# ──────────────────────────────────────────────────────────────────
+#
+# Required keys:
+#   scope       (string)   — short name used in display names / tags / IAM policy names
+#   subnet_id   (string)   — must match a key in the network module's subnet_ids output
+#
+# Optional keys (default in parentheses):
+#   shape_name             (MySQL.2)              — e.g. MySQL.2, MySQL.8, MySQL.16 (number = ECPUs)
+#   mysql_version          (8.4.9)
+#   storage                (50)                   — starting size in GB
+#   max_storage            (null)                 — auto-expand ceiling; must be > storage to enable
+#   is_highly_available    (false)                — 3-node InnoDB Cluster with automatic failover; spread
+#                                                    across fault domains in single-AD regions
+#   backup_enabled         (true)
+#   backup_retention_days  (7)
+#   backup_window          ("01:00")              — UTC, 24h
+#   pitr_enabled           (true)                 — point-in-time recovery
+#   maintenance_window     ("Sun 03:00")
+#   is_delete_protected    (true)                 — block accidental teardown
+#
+# Optional blocks:
+#   configurations         ([])                   — MySQL system variables, list of { name, value }
+#                                                    (e.g. max_connections, sql_mode); like an RDS parameter group
+#   allowed_cidrs          ([])                   — extra CIDRs allowed to reach port 3306 (besides the VCN CIDR)
+#   restore                (null)                 — provision from an existing source; omit for a fresh DB.
+#                                                    Applies at creation only. Editing it later does NOT
+#                                                    re-restore an existing DB — create a new entry instead.
+#       source_type        (required)             — "BACKUP" or "PITR"
+#       backup_id                                 — backup OCID; required when source_type is "BACKUP"
+#       db_system_id                              — source DB system OCID; required when source_type is "PITR"
+#       recovery_point                            — RFC 3339 UTC timestamp (e.g. "2026-07-26T15:30:00Z");
+#                                                    optional for "PITR" — when absent, OCI assumes the
+#                                                    latest recoverable point
+#   read_replicas          (null)                 — a read-only replica; set to create one, omit for none.
+#                                                    OCI picks placement, so single-AD regions are fine.
+#                                                    Needs shape_name MySQL.8 or larger (min 8 ECPUs).
+#       is_delete_protected (true)                — block accidental teardown; note a protected replica
+#                                                    also blocks deleting the source DB system
+#       shape_name                                — override the source shape (e.g. larger for analytics)
+#       mysql_version                             — override the source MySQL version
+#       configuration_id                          — override the source configuration OCID
+#                                                    (omit the overrides to inherit from the source)
+
+# ==================================================================
+# MySQL instances
+# ==================================================================
+
+mysql:
+
+  # 1) Minimal — only required keys; everything else uses defaults.
+  minimal:
+    scope: minimal
+    subnet_id: database-subnet
+
+  # 2) Full — every available option, grouped by concern.
+  prod:
+    scope: prod
+    subnet_id: database-subnet        # Private DB subnet
+    shape_name: MySQL.8                  # 4 OCPUs / 8 ECPUs, 64 GB (min for read replicas)
+    mysql_version: 8.4.9                 # MySQL version
+    storage: 50                          # Initial storage (GB)
+    max_storage: 100                     # Auto-expand limit (GB)
+    is_highly_available: false           # Single-node deployment
+    backup_enabled: true                 # Automated backups
+    backup_retention_days: 30            # Keep backups 30 days
+    backup_window: "01:00"               # Backup time (UTC)
+    pitr_enabled: true                   # Point-in-time recovery
+    maintenance_window: "Sun 03:00"      # Maintenance time (UTC)
+    is_delete_protected: false           # Allow deletion
+    configurations:                      # Custom MySQL configurations
+      - name: max_connections
+        value: "500"
+    restore:                             # Restore from a source DB system's backups + logs
+      source_type: PITR
+      db_system_id: ocid1.mysqldbsystem.oc1.af-casablanca-1...
+      recovery_point: "2026-07-26T15:30:00Z"    # Optional; when absent, OCI assumes the latest recoverable point
+    # Restore from a backup instead:
+    # restore:
+    #   source_type: BACKUP
+    #   backup_id: ocid1.mysqlbackup.oc1.af-casablanca-1...
+    read_replicas:                       # Read-only replica; OCI picks AD/FD
+      is_delete_protected: false         # Allow deletion (defaults to true)
+      shape_name: null                   # null = inherit from the source DB system
+      mysql_version: null                # null = inherit from the source DB system
+      configuration_id: null             # null = inherit from the source DB system
+
+# ──────────────────────────────────────────────────────────────────
+# Schema (per PostgreSQL entry)
+# ──────────────────────────────────────────────────────────────────
+#
+# Required keys:
+#   scope       (string)   — short name used in display names / tags
+#   subnet_id   (string)   — must match a key in the network module's subnet_ids output
+#
+# Optional keys (default in parentheses):
+#   shape                  (VM.Standard.E6.Flex)        — flexible compute shape
+#   ocpus                        (2)                    — OCPU count
+#   memory_gbs                   (16)                   — memory (GB)
+#   db_version                   (17)                   — PostgreSQL major version
+#   instance_count               (1)                    — number of nodes (1 = single, >1 = HA)
+#   storage_gbs                  (200)                  — storage size in GB; one of 200/400/800/1600/3200/
+#                                                          6400/12800/25600/51200 (IOPS is bundled per tier)
+#   backup_enabled               (true)
+#   backup_retention_days        (14)
+#   backup_window                ("02:00")              — UTC, 24h
+#   pitr_enabled                 (true)                 — point-in-time recovery; retains backup_retention_days
+#                                                          of recovery data when enabled
+#   maintenance_window           ("SUN 03:00")          — "DAY HH:MM" UTC (uppercase 3-letter day, no seconds)
+#
+# Optional blocks:
+#   configurations               ([])                   — PostgreSQL parameter overrides, list of { name, value }
+#                                                          (e.g. max_connections); like an RDS parameter group
+#   allowed_cidrs                ([])                   — extra CIDRs allowed to reach port 5432 (besides the VCN CIDR)
+#   restore                      (null)                 — provision from an existing source; omit for a fresh DB.
+#                                                          Applies at creation only. Editing it later does NOT
+#                                                          re-restore an existing DB — create a new entry instead.
+#       source_type              (required)             — "BACKUP" or "PITR"
+#       backup_id                                       — backup OCID; required when source_type is "BACKUP"
+#       db_system_id                                    — source DB system OCID; required when source_type is "PITR"
+#       time_to_restore                                 — RFC 3339 UTC timestamp (e.g. "2026-07-26T15:30:00Z");
+#                                                          required when source_type is "PITR"
+
+# ==================================================================
+# PostgreSQL instances
+# ==================================================================
+
+postgresql:
+
+  # 1) Minimal — only required keys; everything else uses defaults.
+  minimal:
+    scope: minimal
+    subnet_id: database-subnet
+
+  # 2) Full — every available option, grouped by concern.
+  prod:
+    scope: prod
+    subnet_id: database-subnet        # Private DB subnet
+    shape: VM.Standard.E6.Flex           # Flexible compute shape
+    ocpus: 2                             # OCPU count
+    memory_gbs: 16                       # Memory (GB)
+    db_version: "17"                     # PostgreSQL major version
+    instance_count: 1                    # Single-node deployment
+    storage_gbs: 200                     # Storage (GB); pick a tier: 200/400/800/1600/3200/6400/12800/25600/51200 (IOPS bundled)
+    backup_enabled: true                 # Automated backups
+    backup_retention_days: 30            # Keep backups 30 days
+    backup_window: "02:00"               # Backup time (UTC)
+    pitr_enabled: true                   # Point-in-time recovery
+    maintenance_window: "SUN 03:00"      # Maintenance time: "DAY HH:MM" UTC (uppercase 3-letter day, no seconds)
+    configurations:                      # Custom PostgreSQL parameters
+      - name: max_connections
+        value: "200"
+    restore:                             # Clone an existing DB system as of a point in time
+      source_type: PITR
+      db_system_id: ocid1.postgresqldbsystem.oc1.af-casablanca-1...
+      time_to_restore: "2026-07-26T15:30:00Z"   # RFC 3339, UTC
+    # OR Restore from a backup instead:
+    # restore:
+    #   source_type: BACKUP
+    #   backup_id: ocid1.postgresqlbackup.oc1.af-casablanca-1...

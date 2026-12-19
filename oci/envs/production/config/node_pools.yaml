@@ -1,0 +1,23 @@
+# ------------------------------------------------------------------
+# Production: OKE node pools
+# ------------------------------------------------------------------
+
+node_pools:
+  devops:
+    desired_size: 2
+    min_size: 2
+    max_size: 3
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 2
+    memory: 16
+    subnet: devops-subnet
+    boot_volume_size: 80
+  workload:
+    desired_size: 3
+    min_size: 3
+    max_size: 6
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 4
+    memory: 32
+    subnet: workload-subnet
+    boot_volume_size: null

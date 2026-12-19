@@ -1,0 +1,64 @@
+# ------------------------------------------------------------------
+# DNS example: DNS zones and records
+# ------------------------------------------------------------------
+
+zones:
+  - name: moamen.space
+    zone_type: PRIMARY # PRIMARY | SECONDARY
+    scope: GLOBAL      # GLOBAL  | PRIVATE
+
+    records:
+      # Apex A record — use "@" (or "") for the zone root.
+      - name: "@"
+        type: A
+        ttl: 300
+        values:
+          - 192.0.2.10
+          - 192.0.2.11
+
+      # IPv6
+      - name: "@"
+        type: AAAA
+        values:
+          - "2001:db8::10"
+
+      # www -> apex (CNAME target must be fully qualified, trailing dot)
+      - name: www
+        type: CNAME
+        values:
+          - moamen.space.
+
+      # Mail exchangers: "<preference> <host.>"
+      - name: "@"
+        type: MX
+        ttl: 3600
+        values:
+          - 10 mail1.moamen.space.
+          - 20 mail2.moamen.space.
+
+      # TXT (SPF etc.) — quote the value
+      - name: "@"
+        type: TXT
+        values:
+          - '"v=spf1 include:_spf.moamen.space -all"'
+
+      # SRV: "<priority> <weight> <port> <target.>"
+      - name: _sip._tcp
+        type: SRV
+        values:
+          - 10 60 5060 sipserver.moamen.space.
+
+      # CAA: "<flags> <tag> <value>"
+      - name: "@"
+        type: CAA
+        values:
+          - 0 issue "letsencrypt.org"
+
+  # Add another zone:
+  # - name: another-domain.com
+  
+  #   records:
+  #     - name: "@"
+  #       type: A
+  #       values:
+  #         - 203.0.113.5

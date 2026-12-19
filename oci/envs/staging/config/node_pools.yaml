@@ -1,0 +1,23 @@
+# ------------------------------------------------------------------
+# Staging: OKE node pools
+# ------------------------------------------------------------------
+
+node_pools:
+  devops:
+    desired_size: 1
+    min_size: 1
+    max_size: 2
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 2
+    memory: 16
+    subnet: devops-subnet
+    boot_volume_size: 80
+  workload:
+    desired_size: 2
+    min_size: 1
+    max_size: 3
+    instance_type: VM.Standard.E6.Flex
+    ocpus: 2
+    memory: 16
+    subnet: workload-subnet
+    boot_volume_size: null

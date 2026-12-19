@@ -1,0 +1,7 @@
+# ------------------------------------------------------------------
+# Staging: Object Storage buckets
+# ------------------------------------------------------------------
+# Bucket names are used as written, so they include the environment.
+buckets:
+  - staging-uploads
+  - staging-backups
