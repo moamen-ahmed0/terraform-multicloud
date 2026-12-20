@@ -1,0 +1,81 @@
+# ------------------------------------------------------------------
+# IAM example: IAM groups, users and policies
+# IAM definition — policies, groups, users, roles
+# ------------------------------------------------------------------
+
+# =========================================================
+# Policies
+# =========================================================
+policies:
+  ecr-push:
+    description: "Push and pull images in the environment's ECR repositories"
+    file: ecr-push.json
+
+  app-s3-read:
+    description: "Read the application bucket"
+    file: s3-app-read.json
+
+  self-service:
+    description: "Let users rotate their own password, access keys and MFA device"
+    file: self-service.json
+
+  ssm-session:
+    description: "Start SSM sessions on the environment's instances"
+    file: ssm-session.json
+
+# =========================================================
+# Groups
+# =========================================================
+groups:
+  developers-test:
+    description: "Developers — read-only plus SSM session access"
+    policies:
+      - self-service
+      - ssm-session
+      - ReadOnlyAccess
+
+  ci-test:
+    description: "CI service accounts pushing images to ECR"
+    policies:
+      - ecr-push
+
+# =========================================================
+# Users
+# =========================================================
+users:
+  # Service account exercising the access-key feature.
+  github-actions-ecr-test:
+    description: "GitHub Actions service user for ECR"
+    groups:
+      - ci-test
+    access_key: true # access key id + secret (in Secrets Manager)
+
+  # Human user exercising the console-password feature.
+  platform-console-test:
+    description: "Test user for IAM console access"
+    groups:
+      - developers-test
+    console_access: true # initial console password (in Secrets Manager)
+    policies:
+      - app-s3-read # policies can also be attached directly to a user
+
+# =========================================================
+# Roles
+# =========================================================
+roles:
+  app-irsa-test:
+    description: "EKS service account role for the app workload"
+    trust_file: trust/eks-irsa.json
+    max_session_duration: 28800 # seconds, 3600 (1h) to 43200 (12h). Default 3600
+    policies:
+      - app-s3-read
+    inline_policies:
+      rotate-own-keys: inline/rotate-own-keys.json
+
+  app-instances-test:
+    description: "Instance role for the application EC2 instances"
+    trust_file: trust/ec2.json
+    instance_profile: true # also create the matching instance profile
+    policies:
+      - app-s3-read
+      - AmazonSSMManagedInstanceCore

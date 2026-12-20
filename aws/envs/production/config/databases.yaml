@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------
+# Production: RDS databases
+# ------------------------------------------------------------------
+
+app:
+  scope: app
+  engine: postgres
+  engine_version: "17" # major only: AWS applies minor upgrades
+  instance_class: db.m7g.large
+  storage: 100
+  subnet_ids: database-subnet
+
+  storage_type: gp3
+  max_allocated_storage: 500
+  multi_az: true
+  deletion_protection: true
+  backup_retention_period: 14
+  backup_window: "01:00-02:00"
+  copy_tags_to_snapshot: true
+  auto_minor_version_upgrade: true
+  apply_immediately: false
+  maintenance_window: "sun:03:00-sun:04:00"

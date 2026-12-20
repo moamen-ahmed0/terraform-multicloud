@@ -1,0 +1,37 @@
+# ------------------------------------------------------------------
+# Production: IAM groups, users and policies
+# ------------------------------------------------------------------
+# Documents live in ./policies next to this file.
+# ${partition}, ${region}, ${account_id} and ${environment} are filled in.
+
+policies:
+  ecr-push:
+    description: "Push and pull images in the environment's ECR repositories"
+    file: ecr-push.json
+
+  self-service:
+    description: "Let users rotate their own password, access keys and MFA device"
+    file: self-service.json
+
+  ssm-session:
+    description: "Start SSM sessions on the environment's instances"
+    file: ssm-session.json
+
+groups:
+  developers:
+    description: "Developers: read-only plus SSM session access"
+    policies:
+      - self-service
+      - ssm-session
+      - ReadOnlyAccess
+
+  ci:
+    description: "CI service accounts pushing images to ECR"
+    policies:
+      - ecr-push
+
+# Add people and service accounts here, e.g.
+#   jane.doe:
+#     groups: [developers]
+#     console_access: true
+users: {}

@@ -1,0 +1,24 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "ManageOwnCredentials",
+      "Effect": "Allow",
+      "Action": [
+        "iam:ChangePassword",
+        "iam:CreateAccessKey",
+        "iam:CreateVirtualMFADevice",
+        "iam:DeleteAccessKey",
+        "iam:EnableMFADevice",
+        "iam:ListAccessKeys",
+        "iam:ListMFADevices",
+        "iam:ResyncMFADevice",
+        "iam:UpdateAccessKey"
+      ],
+      "Resource": [
+        "arn:${partition}:iam::${account_id}:user/${aws:username}",
+        "arn:${partition}:iam::${account_id}:mfa/${aws:username}"
+      ]
+    }
+  ]
+}

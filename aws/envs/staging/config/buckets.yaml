@@ -1,0 +1,8 @@
+# ------------------------------------------------------------------
+# Staging: S3 buckets
+# ------------------------------------------------------------------
+# S3 bucket names are unique across all of AWS: change "example"
+# to something of your own.
+buckets:
+  - example-staging-uploads
+  - example-staging-backups

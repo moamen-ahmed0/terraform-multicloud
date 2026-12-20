@@ -1,0 +1,10 @@
+# ------------------------------------------------------------------
+# Staging: EKS node groups
+# ------------------------------------------------------------------
+# One self-managed node group per key. Optional: subnet (default workload-subnet).
+node_groups:
+  general:
+    instance_type: t3.large
+    min_size: 1
+    max_size: 4
+    desired_size: 2

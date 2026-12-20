@@ -1,0 +1,10 @@
+# ------------------------------------------------------------------
+# Production: EKS node groups
+# ------------------------------------------------------------------
+# One self-managed node group per key. Optional: subnet (default workload-subnet).
+node_groups:
+  general:
+    instance_type: m6i.large
+    min_size: 2
+    max_size: 8
+    desired_size: 3

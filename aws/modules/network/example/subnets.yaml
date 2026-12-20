@@ -1,0 +1,38 @@
+# ------------------------------------------------------------------
+# Network example: subnets
+# ------------------------------------------------------------------
+# Subnets carved from the VPC CIDR with cidrsubnet(vpc_cidr, newbits, netnum).
+# One netnum per availability zone. The IPs in the comments are for 10.0.0.0/16.
+subnets:
+  # /24, public: NAT gateway and internet-facing load balancers
+  public-subnet: { newbits: 8, netnums: [1, 2], is_public: true } # 10.0.1.0/24, 10.0.2.0/24
+
+  # /25, private
+  cp-subnet:            { newbits: 9, netnums: [10, 11] } # EKS control plane ENIs: 10.0.5.0/25, 10.0.5.128/25
+  internal-lb-subnet:   { newbits: 9, netnums: [12, 13] } # internal load balancers: 10.0.6.0/25, 10.0.6.128/25
+  devops-subnet:        { newbits: 9, netnums: [14, 15] } # 10.0.7.0/25, 10.0.7.128/25
+  database-subnet:      { newbits: 9, netnums: [16, 17] } # RDS (needs two AZs): 10.0.8.0/25, 10.0.8.128/25
+  cloudflare-subnet:    { newbits: 9, netnums: [18, 19] } # Cloudflare Tunnel VM: 10.0.9.0/25, 10.0.9.128/25
+  observability-subnet: { newbits: 9, netnums: [20, 21] } # 10.0.10.0/25, 10.0.10.128/25
+
+  # /20, private: EKS worker nodes and pods
+  workload-subnet: { newbits: 4, netnums: [8, 9] } # 10.0.128.0/20, 10.0.144.0/20
+
+# One /28 and route table per VPN peer; remote_cidr is the peer's network.
+# Example:
+#   office: { newbits: 12, netnum: 3521, remote_cidr: 192.168.10.0/24 } # 10.0.220.16/28
+vpn_subnets: {}
+
+# Route tables: public (internet gateway), private (NAT gateway), isolated (no internet)
+associations:
+  public:
+    - public-subnet
+  private:
+    - internal-lb-subnet
+    - devops-subnet
+    - cloudflare-subnet
+    - observability-subnet
+    - workload-subnet
+  isolated:
+    - cp-subnet
+    - database-subnet

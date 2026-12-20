@@ -1,0 +1,182 @@
+# ------------------------------------------------------------------
+# Database example: RDS databases
+# ------------------------------------------------------------------
+# Engines: mysql | postgres | sqlserver-ex
+# Subnet: database-subnet
+#
+# REQUIRED:
+#   scope:            string  — Database name (used in identifier, secret, tags)
+#   engine:           string  — mysql | postgres | sqlserver-ex
+#   engine_version:   string  — e.g. 8.0.43, 15.4, 15.00.4365.2 (major.minor min)
+#   instance_class:   string  — e.g. db.t3.micro, db.r5.large
+#   storage:          number  — Allocated storage (GB), min 20 for gp2/gp3
+#   subnet_ids:       string  — Key from subnet_ids map (e.g. database-subnet)
+#
+# OPTIONAL:
+#   additional_allowed_cidr_blocks: list — extra source CIDRs allowed on the DB
+#                               port, on top of the module-wide allowed_cidr_blocks.
+#                               Ignored when the security group is adopted.
+#   egress_cidr_blocks: list — destinations the DB may reach on its port, e.g. the
+#                               source it replicates from. Ignored when the
+#                               security group is adopted.
+#   tags:             map     — extra tags on every resource of this database,
+#                               e.g. BackupPlan: Monthly-Gold. A key that matches
+#                               a default tag (Scope, Environment, ...) overrides it.
+#
+# OPTIONAL (db_instance):
+#   storage_type:                string   default: gp2
+#   max_allocated_storage:       number   default: 0      — must be >= allocated + 10%
+#   storage_encrypted:           bool     default: true
+#   multi_az:                    bool     default: false
+#   deletion_protection:         bool     default: true   — set false explicitly before a planned deletion
+#   backup_retention_period:     number   default: 7      — 0 disables backups (requires multi_az: false)
+#   backup_window:               string   default: null     e.g. "02:00-03:00" (omit when retention is 0)
+#   copy_tags_to_snapshot:       bool     default: false
+#   skip_final_snapshot:         bool     default: false  — final snapshot taken on deletion (name auto-generated)
+#   final_snapshot_identifier:   string   default: null
+#   snapshot_id:                 string   default: null   — restore from snapshot
+#   allow_major_version_upgrade: bool     default: true
+#   auto_minor_version_upgrade:  bool     default: false
+#   apply_immediately:           bool     default: true   — false defers to maintenance_window
+#   maintenance_window:          string   default: "sat:02:00-sat:03:00"
+#
+# OPTIONAL (blocks):
+#   parameters:   - name, value, apply_method? ("pending-reboot" | "immediate")
+#   options:      - option_name, port?, option_settings? [{name, value}]
+#   enabled_cloudwatch_logs_exports:  list of log types; [] disables
+#     Defaults — MySQL: audit, error, general, slowquery, iam-db-auth-error
+#                PostgreSQL: postgresql, upgrade, iam-db-auth-error
+#                SQL Server: error
+#
+# OPTIONAL (adopt) — for a database that already exists. No adopt block =
+# greenfield: every name computed, every resource created.
+#   identifier:              string  default: "<env>-<scope>-db" — wrong value replaces the DB
+#   master_username:         string  default: "<env>_admin" (MySQL: max 16 chars)
+#   manage_master_password:  bool    default: true   — false: no secret, live password untouched
+#   subnet_group_name:       string  default: null   — null creates one, naming one skips creating it
+#   parameter_group_name:    string  default: null   — null uses "default.<family>"; adopted ignores `parameters`
+#   option_group_name:       string  default: null   — null uses the engine default; ignored on postgres
+#   security_group_ids:      list    default: null   — null creates one, naming some skips creating it
+
+# ==================================================================
+# MySQL
+# ==================================================================
+mysqlfull:
+  scope: mysqlfull
+  engine: mysql
+  engine_version: "8.0.43"
+  instance_class: db.t3.micro
+  storage: 20
+  subnet_ids: database-subnet
+
+  # db_instance optionals
+  storage_type: gp2
+  max_allocated_storage: 25 # must exceed storage by >=10%
+  storage_encrypted: true
+  multi_az: false
+  deletion_protection: false
+  backup_retention_period: 0
+  # backup_window: "01:00-02:00"   # invalid while backup_retention_period is 0
+  copy_tags_to_snapshot: true
+  skip_final_snapshot: true
+  # final_snapshot_identifier: mysqlfull-final   # ignored while skip_final_snapshot
+  # snapshot_id: rds:mysqlfull-2026-07-01        # uncomment to restore from a snapshot
+  allow_major_version_upgrade: false
+  auto_minor_version_upgrade: false
+  apply_immediately: true
+  maintenance_window: "sun:04:00-sun:05:00"
+
+  parameters:
+    - name: performance_schema
+      value: "1"
+      apply_method: pending-reboot # static parameter — must be pending-reboot
+    - name: max_connections
+      value: "500"
+      apply_method: immediate
+
+  options:
+    - option_name: MARIADB_AUDIT_PLUGIN
+      option_settings:
+        - name: SERVER_AUDIT_EVENTS
+          value: CONNECT,QUERY_DCL,QUERY_DDL
+
+  enabled_cloudwatch_logs_exports:
+    - audit
+    - general
+
+# ==================================================================
+# PostgreSQL
+# ==================================================================
+postgresfull:
+  scope: postgresfull
+  engine: postgres
+  engine_version: "15.18"
+  instance_class: db.t3.micro
+  storage: 20
+  subnet_ids: database-subnet
+
+  # db_instance optionals
+  storage_type: gp2
+  max_allocated_storage: 25
+  storage_encrypted: true
+  multi_az: false
+  deletion_protection: false
+  backup_retention_period: 0
+  # backup_window: "01:00-02:00"   # invalid while backup_retention_period is 0
+  copy_tags_to_snapshot: true
+  skip_final_snapshot: true
+  # final_snapshot_identifier: postgresfull-final
+  # snapshot_id: rds:postgresfull-2026-07-01
+  allow_major_version_upgrade: false
+  auto_minor_version_upgrade: false
+  apply_immediately: true
+  maintenance_window: "sun:04:00-sun:05:00"
+
+  parameters:
+    - name: log_statement
+      value: ddl
+    - name: log_min_duration_statement
+      value: "1000"
+    - name: max_connections
+      value: "300"
+      apply_method: pending-reboot
+
+  enabled_cloudwatch_logs_exports:
+    - postgresql
+    - upgrade
+
+# ==================================================================
+# SQL Server Express
+# ==================================================================
+mssqlfull:
+  scope: mssqlfull
+  engine: sqlserver-ex
+  engine_version: "15.00.4198.2.v1"
+  instance_class: db.t3.micro
+  storage: 20
+  subnet_ids: database-subnet
+
+  # db_instance optionals
+  storage_type: gp2
+  max_allocated_storage: 25
+  storage_encrypted: true
+  multi_az: false # not supported on sqlserver-ex
+  deletion_protection: false
+  backup_retention_period: 0
+  # backup_window: "01:00-02:00"   # invalid while backup_retention_period is 0
+  copy_tags_to_snapshot: true
+  skip_final_snapshot: true
+  # final_snapshot_identifier: mssqlfull-final
+  # snapshot_id: rds:mssqlfull-2026-07-01
+  allow_major_version_upgrade: false
+  auto_minor_version_upgrade: false
+  apply_immediately: true
+  maintenance_window: "sun:04:00-sun:05:00"
+
+  parameters:
+    - name: max server memory (mb)
+      value: "1024"
+      apply_method: immediate
+
+  enabled_cloudwatch_logs_exports:
+    - error

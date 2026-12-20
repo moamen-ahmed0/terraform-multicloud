@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# ==================================================================
+# cloudflared + token sync from AWS Secrets Manager
+# ==================================================================
+set -euo pipefail
+
+exec > >(tee -a /var/log/cloudflared-bootstrap.log) 2>&1
+echo "[cloudflared-bootstrap] starting $(date -Iseconds)"
+
+curl -fsSL https://pkg.cloudflare.com/cloudflared.repo \
+  -o /etc/yum.repos.d/cloudflared.repo
+dnf install -y cloudflared
+
+install -d -m 700 /etc/cloudflared
+CLOUDFLARED_BIN="$(command -v cloudflared)"
+cat > /etc/systemd/system/cloudflared.service <<UNIT
+[Unit]
+Description=Cloudflare Tunnel
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env bash -c 'exec $CLOUDFLARED_BIN --no-autoupdate tunnel run --token "\$(cat /etc/cloudflared/token)"'
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+
+# Reads the token (AWS CLI uses the instance role, no stored keys) and
+# (re)starts cloudflared only when it changes. The placeholder lets the
+# instance boot before the real token is set.
+cat > /usr/local/bin/cloudflared-token-sync <<'SYNC'
+#!/usr/bin/env bash
+set -euo pipefail
+
+TOKEN=$(aws secretsmanager get-secret-value \
+  --region '${region}' \
+  --secret-id '${secret_id}' \
+  --query SecretString --output text)
+[ "$TOKEN" = '${token_placeholder}' ] && exit 0
+[ "$TOKEN" = "$(cat /etc/cloudflared/token 2>/dev/null)" ] && exit 0
+
+printf %s "$TOKEN" > /etc/cloudflared/token
+chmod 600 /etc/cloudflared/token
+systemctl enable --now cloudflared
+systemctl restart cloudflared
+echo "cloudflared token updated"
+SYNC
+chmod 700 /usr/local/bin/cloudflared-token-sync
+
+cat > /etc/systemd/system/cloudflared-token-sync.service <<'UNIT'
+[Unit]
+Description=Sync Cloudflare Tunnel token from AWS Secrets Manager
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cloudflared-token-sync
+UNIT
+
+cat > /etc/systemd/system/cloudflared-token-sync.timer <<'UNIT'
+[Unit]
+Description=Sync Cloudflare Tunnel token every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
+UNIT
+
+systemctl daemon-reload
+systemctl enable --now cloudflared-token-sync.timer
+systemctl start cloudflared-token-sync.service
+echo "[cloudflared-bootstrap] done $(date -Iseconds)"
