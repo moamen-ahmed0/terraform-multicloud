@@ -1,0 +1,18 @@
+# ------------------------------------------------------------------
+# Production: RDS databases
+# ------------------------------------------------------------------
+
+app-db:
+  name: "app"
+  flavor: "rds.mysql.n1.large.4.ha" # high-availability flavors end in .ha
+  multi_az: true
+  db_engine: "mysql"
+  db_engine_version: "8.0"
+  subnet_name: "database-subnet"
+  volume_size: 100
+  max_storage_size: 0
+  auto_minor_version_upgrade: false
+  time_zone: "UTC"
+  backup_start_time: "01:00-02:00" # UTC
+  maintenance_window: "02:00-05:00" # UTC
+  backup_keep_days: 30

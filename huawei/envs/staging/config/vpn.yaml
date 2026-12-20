@@ -1,0 +1,9 @@
+# ------------------------------------------------------------------
+# Staging: site-to-site VPN
+# ------------------------------------------------------------------
+# Site-to-site VPN. No connections: no VPN gateway is created.
+# To add one, copy the example from ../../modules/network/example/vpn.yaml.
+vpn:
+  name: office
+  connect_subnet_name: vpn-subnet
+  connections: {}

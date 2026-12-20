@@ -1,0 +1,11 @@
+# ------------------------------------------------------------------
+# CCE example: OKE node pools
+# ------------------------------------------------------------------
+node_pools:
+  devops:
+    desired_size: 2
+    min_size: 1
+    max_size: 5
+    instance_type: c9.large.2
+    subnet: "devops-subnet"
+    boot_volume_size: 100

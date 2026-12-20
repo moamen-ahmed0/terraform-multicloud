@@ -1,0 +1,21 @@
+{
+  "Version": "5.0",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "kms:cmk:get",
+        "kms:cmk:list",
+        "kms:dek:create",
+        "kms:dek:decrypt"
+      ]
+    },
+    {
+      "Effect": "Allow",
+      "Action": [
+        "csms:secretVersion:get",
+        "csms:secret:list"
+      ]
+    }
+  ]
+}

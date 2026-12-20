@@ -1,0 +1,42 @@
+# ------------------------------------------------------------------
+# DNS example: DNS zones and records
+# ------------------------------------------------------------------
+
+zones:
+  # Private zone: answers are available only inside the associated VPC.
+  - name: example.com
+    scope: PRIVATE
+    zone_type: PRIMARY
+    records:
+      # Private-only name.
+      - name: api.common
+        type: A
+        ttl: 300
+        values:
+          - 10.0.2.57
+      # Shared name: this private answer overrides the public answer in the VPC.
+      - name: api.shared
+        type: A
+        ttl: 300
+        values:
+          - 10.0.2.58
+
+  # Public zone: records are public after registrar delegation.
+  # The module also inherits these records into the matching private zone,
+  # unless that private zone defines the same name and type.
+  - name: example.com
+    scope: GLOBAL
+    zone_type: PRIMARY
+    records:
+      # Public record; replace TEST-NET-2 before delegation.
+      - name: api.public
+        type: A
+        ttl: 300
+        values:
+          - 198.51.100.42
+      # Shared name: returned publicly; overridden by the private value in the VPC.
+      - name: api.shared
+        type: A
+        ttl: 300
+        values:
+          - 198.51.100.43

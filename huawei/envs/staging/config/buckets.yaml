@@ -1,0 +1,8 @@
+# ------------------------------------------------------------------
+# Staging: Object Storage buckets
+# ------------------------------------------------------------------
+# OBS bucket names are unique across all of Huawei Cloud: change "example"
+# to something of your own.
+buckets:
+  - example-staging-uploads
+  - example-staging-backups

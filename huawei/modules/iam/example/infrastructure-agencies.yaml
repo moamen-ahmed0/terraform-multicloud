@@ -1,0 +1,12 @@
+# ------------------------------------------------------------------
+# IAM example: IAM agencies
+# ------------------------------------------------------------------
+# Account-level agencies shared by infrastructure modules.
+agencies:
+  evs-kms:
+    # Huawei requires this exact name for EVS to use customer-managed KMS keys.
+    name: "EVSAccessKMS"
+    description: "Allows EVS to use KMS keys for encrypted CCE and connector disks"
+    delegated_service_name: "op_svc_evs"
+    project_roles:
+      - "KMS Administrator"

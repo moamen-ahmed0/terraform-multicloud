@@ -1,0 +1,157 @@
+#!/usr/bin/env bash
+# ==================================================================
+# cloudflared + token sync from Huawei Cloud CSMS
+# ==================================================================
+set -euo pipefail
+
+exec > >(tee -a /var/log/cloudflared-bootstrap.log) 2>&1
+echo "[cloudflared-bootstrap] starting $(date -Iseconds)"
+
+CSMS_REGION='${csms_region}'
+CSMS_SECRET_NAME='${csms_secret_name}'
+TOKEN_PLACEHOLDER='${token_placeholder}'
+
+if command -v dnf >/dev/null 2>&1; then
+  PACKAGE_MANAGER=dnf
+elif command -v yum >/dev/null 2>&1; then
+  PACKAGE_MANAGER=yum
+else
+  echo "A dnf/yum-compatible RPM image is required." >&2
+  exit 1
+fi
+
+curl -fsSL https://pkg.cloudflare.com/cloudflared.repo \
+  -o /etc/yum.repos.d/cloudflared.repo
+"$PACKAGE_MANAGER" install -y cloudflared jq
+
+# CSMS is a project-scoped API. Resolve the project ID locally so callers do
+# not need to provide it as Terraform input.
+CSMS_PROJECT_ID="$(curl -fsS --retry 5 \
+  http://169.254.169.254/openstack/latest/meta_data.json | jq -er '.project_id')"
+
+# KooCLI uses the ECS instance agency and its metadata-service credentials;
+# no static AK/SK or token is stored on the instance.
+curl -fsSL \
+  https://ap-southeast-3-hwcloudcli.obs.ap-southeast-3.myhuaweicloud.com/cli/latest/hcloud_install.sh \
+  -o /tmp/hcloud_install.sh
+bash /tmp/hcloud_install.sh -y
+rm -f /tmp/hcloud_install.sh
+hcloud configure set --cli-agree-privacy-statement=true --cli-warning=false
+hcloud configure set --cli-profile=cloudflared-csms --cli-mode=ecsAgency \
+  --cli-region="$CSMS_REGION" --cli-project-id="$CSMS_PROJECT_ID"
+
+install -d -m 700 /etc/cloudflared
+CLOUDFLARED_BIN="$(command -v cloudflared)"
+cat > /etc/systemd/system/cloudflared.service <<EOF
+[Unit]
+Description=Cloudflare Tunnel
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/env bash -c 'exec $CLOUDFLARED_BIN --no-autoupdate tunnel run --token "\$(cat /etc/cloudflared/token)"'
+Restart=always
+RestartSec=5s
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+# Pulls the token from CSMS and (re)starts cloudflared only when it changes.
+# The placeholder allows the ECS to be created before the real token exists.
+cat > /usr/local/bin/cloudflared-token-sync <<EOF
+#!/usr/bin/env bash
+set -euo pipefail
+
+TOKEN=\$(hcloud CSMS ShowSecretVersion \
+  --secret_name="$CSMS_SECRET_NAME" \
+  --version_id=latest \
+  --cli-profile=cloudflared-csms \
+  --cli-output=json | jq -er '.version.secret_string')
+[ "\$TOKEN" = "$TOKEN_PLACEHOLDER" ] && exit 0
+[ "\$TOKEN" = "\$(cat /etc/cloudflared/token 2>/dev/null)" ] && exit 0
+
+printf %s "\$TOKEN" > /etc/cloudflared/token
+systemctl enable --now cloudflared
+systemctl restart cloudflared
+echo "cloudflared token updated"
+EOF
+chmod 700 /usr/local/bin/cloudflared-token-sync
+
+cat > /etc/systemd/system/cloudflared-token-sync.service <<'EOF'
+[Unit]
+Description=Sync Cloudflare Tunnel token from Huawei Cloud CSMS
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/cloudflared-token-sync
+EOF
+
+cat > /etc/systemd/system/cloudflared-token-sync.timer <<'EOF'
+[Unit]
+Description=Sync Cloudflare Tunnel token from Huawei Cloud CSMS every minute
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=1min
+
+[Install]
+WantedBy=timers.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now cloudflared-token-sync.timer
+systemctl start cloudflared-token-sync.service
+%{ if wazuh_manager != "" ~}
+
+# ==================================================================
+# Wazuh agent (only when wazuh_manager is set), group DR-Servers
+# ==================================================================
+install_wazuh_agent() {
+  rpm --import https://packages.wazuh.com/key/GPG-KEY-WAZUH
+  # Repo disabled so upgrades never move the agent past the manager
+  cat > /etc/yum.repos.d/wazuh.repo <<'REPO'
+[wazuh]
+name=Wazuh repository
+baseurl=https://packages.wazuh.com/4.x/yum/
+gpgcheck=1
+gpgkey=https://packages.wazuh.com/key/GPG-KEY-WAZUH
+enabled=0
+REPO
+  WAZUH_MANAGER='${wazuh_manager}' WAZUH_AGENT_GROUP='DR-Servers' \
+    "$PACKAGE_MANAGER" -y --enablerepo=wazuh install 'wazuh-agent-${wazuh_agent_version}-1'
+  systemctl daemon-reload
+  systemctl enable --now wazuh-agent
+}
+install_wazuh_agent || echo "[cloudflared-bootstrap] WARNING: Wazuh agent install failed"
+%{ endif ~}
+%{ if install_hss_agent ~}
+
+# ==================================================================
+# Huawei HSS agent (only when install_hss_agent = true)
+# ==================================================================
+# HSS console's "Single" Linux install command
+install_hss_agent() {
+  local dir master
+  dir="$(mktemp -d)"
+  master="hss-agent.${csms_region}.myhuaweicloud.com:10180"
+  cd "$dir"
+  curl -kfsS --retry 5 -O "https://$master/package/agent/linux/install/agent_Install.sh"
+  cat > hostguard_setup_config.conf <<CONF
+MASTER_IP=$master
+SLAVE_IP=hss-agent-slave.${csms_region}.myhuaweicloud.com:10180
+ORG_ID=
+DATA_CENTER_TAG=
+SERVICE_PROVIDER_NAME=
+HOST_GROUP_ID=
+CONF
+  bash agent_Install.sh
+  cd /
+  rm -rf "$dir"
+  rpm -q hostguard
+}
+install_hss_agent || echo "[cloudflared-bootstrap] WARNING: HSS agent install failed"
+%{ endif ~}

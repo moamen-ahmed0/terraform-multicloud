@@ -1,0 +1,116 @@
+# ------------------------------------------------------------------
+# IAM example: IAM groups, users and policies
+# ------------------------------------------------------------------
+# groups:
+#   developers:
+#     name: "developers"
+#     description: "Development team group"
+#   ops:
+#     name: "ops-team"
+#     description: "Operations / SRE team group"
+
+# users:
+#   alice:
+#     name: "alice"
+#     access_key: true
+#     description: "Alice - backend developer"
+#     console_login: false
+#     # password: set via a separate sensitive .tfvars file, not here
+#   bob:
+#     name: "bob"
+#     access_key: true
+#     console_login: false
+#     description: "Bob - site reliability engineer"
+
+# group_memberships:
+#   developers_membership:
+#     group: "developers"
+#     users:
+#       - "alice"
+#   ops_membership:
+#     group: "ops"
+#     users:
+#       - "bob"
+
+# role_assignments:
+#   dev_obs_access:
+#     group: "developers"
+#     role_name: "OBS Administrator"
+#     project_id: "REPLACE_WITH_PROJECT_ID"
+#   ops_admin:
+#     group: "ops"
+#     role_name: "Tenant Administrator"
+#     domain_id: "REPLACE_WITH_DOMAIN_ID"
+
+
+
+###########################################################################################################################
+
+# ==================================================================
+# IAM definition — groups, users, policies, agencies
+# ==================================================================
+# ${account_id} is replaced with var.account_id by the module.
+
+# ------------------------------------------------------------------
+# Groups
+# ------------------------------------------------------------------
+groups:
+  swr-group-test:
+    description: "Users with SWR repo access (push/pull images)"
+    # Custom policies from the `policies` section below, attached to the group.
+    policies:
+      - swr-push-pull
+
+# ------------------------------------------------------------------
+# Users
+# ------------------------------------------------------------------
+users:
+  # Test user exercising all credential features.
+  platform-credentials-test:
+    description: "Test user for IAM credential features"
+    access_key: true     # AK/SK, also valid on the S3-compatible OBS endpoint (in CSMS)
+    console_login: false # service account — no console login
+
+  github-actions-swr-test:
+    description: "GitHub Actions service user for SWR"
+    groups:
+      - swr-group-test
+    access_key: true # AK/SK used for docker login against SWR
+
+# ------------------------------------------------------------------
+# Agencies
+# ------------------------------------------------------------------
+agencies:
+  evs-kms:
+    # This Huawei-required name must not be environment-prefixed. It is an
+    # account-level agency that enables EVS to use CMKs for encrypted disks.
+    name: "EVSAccessKMS"
+    description: "Allows EVS to use KMS keys for encrypted CCE and connector disks"
+    delegated_service_name: "op_svc_evs"
+    project_roles:
+      - "KMS Administrator"
+
+  app-instances:
+    description: "Lets ECS instances use KMS keys and read CSMS secrets"
+    delegated_service_name: "op_svc_ecs" # assumed by ECS instances
+    project_roles:
+      - "KMS Administrator"
+      - "CSMS ReadOnlyAccess"
+
+# ------------------------------------------------------------------
+# Custom Policies
+# ------------------------------------------------------------------
+# Huawei uses JSON documents rather than OCI's "Allow group X to ..." syntax.
+# Version must be "5.0": huaweicloud_identity_policy targets the IAM v5 API.
+#
+# Each document lives in its own JSON file under policies/ (var.policy_dir).
+# `file:` is resolved relative to that directory. An inline `document:` map
+# still works if you would rather keep a short policy here.
+policies:
+  kms-access-test:
+    description: "Allow using KMS keys and reading CSMS secrets"
+    file: kms-access-test.json
+
+  swr-push-pull:
+    description: "Push and pull images in SWR"
+    file: swr-push-pull.json

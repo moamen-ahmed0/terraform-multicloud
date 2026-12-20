@@ -1,0 +1,14 @@
+{
+  "Version": "5.0",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "swr:repository:getRepository",
+        "swr:repository:listRepository",
+        "swr:repository:uploadRepository",
+        "swr:repository:downloadRepository"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+# ------------------------------------------------------------------
+# Database example: RDS databases
+# ------------------------------------------------------------------
+# One top-level key per database. Engines: mysql | postgres.
+#
+# REQUIRED
+#   name                        string  used in the identifier, secret and tags
+#   flavor                      string  RDS size code; must end ".ha" when multi_az
+#   db_engine                   string  mysql | postgres
+#   db_engine_version           string  "8.0", "15"
+#   subnet_name                 string  key from the network module subnet_ids map
+#   volume_size                 number  disk in GB
+#
+# OPTIONAL                              default
+#   multi_az                    bool    false          primary/standby pair
+#   max_storage_size            number  0              >0 autoscales up to this ceiling
+#   time_zone                   string  "UTC+03:00"
+#   backup_start_time           string  "02:00-03:00"  UTC
+#   backup_keep_days            number  7
+#   maintenance_window          string  null           "HH:MM-HH:MM", UTC
+#   auto_minor_version_upgrade  bool    false          PostgreSQL only, ignored for MySQL
+#   ha_replication_mode         string  semisync/sync  multi_az only; mysql: async|semisync, postgres: async|sync
+#   availability_zones          list    auto           first AZ, or first two when multi_az
+#   additional_allowed_cidr_blocks list []          extra sources on the DB port, on top of the module-level allowed_cidr_blocks
+#   parameters                  list    []             name/value pairs - see NOTE below
+#   lower_case_table_names      string  "0"            MySQL only, "0" | "1" (like AWS RDS); set at creation, changing it replaces the instance
+#   binlog_retention_hours      number  null           MySQL only, 0-168; hours binlogs are kept (168 for replication / DR)
+#   egress_cidr_blocks          list    []             destinations allowed out on the DB port (a replica's source)
+#
+# NOTES
+#   Password    root's password is generated and saved in CSMS.
+#   Parameters  removing one resets it to the default; reboot-only ones apply
+#               after a restart; console changes get overwritten.
+#   HA          af-north-1 has one AZ: the standby survives a server failure,
+#               not an AZ outage.
+
+app-db:
+  name: "app"
+  flavor: "rds.mysql.n1.large.4"
+  multi_az: false
+  db_engine: "mysql"
+  db_engine_version: "8.0"
+  subnet_name: "database-subnet"
+  volume_size: 40
+  max_storage_size: 0
+  auto_minor_version_upgrade: false
+  time_zone: "UTC+03:00"
+  backup_start_time: "19:00-20:00" # if you want to set the backup time in UTC you need to subtract 2 hours from the actual time you need because it follows UTC and ignores daylight saving time
+  maintenance_window: "19:00-22:00" # if you want to set the maintenance window in UTC you need to subtract 3 hours from the actual time you need because it follows the UTC time
+  backup_keep_days: 7
+  parameters:
+    - name: max_connections
+      value: "300"
+    - name: log_min_duration_statement
+      value: "1000"
+
+# keycloak-db:
+#   name: "keycloak"
+#   flavor: "rds.pg.x1.large.2"
+#   multi_az: false
+#   db_engine: "postgres"
+#   db_engine_version: "15"
+#   subnet_name: "database-subnet"
+#   volume_size: 40
+#   max_storage_size: 0
+#   auto_minor_version_upgrade: false
+#   time_zone: "UTC+03:00"
+#   backup_start_time: "19:00-20:00" # if you want to set the backup time in UTC you need to subtract 2 hours from the actual time you need because it follows UTC and ignores daylight saving time
+#   maintenance_window: "19:00-22:00" # if you want to set the maintenance window in UTC you need to subtract 3 hours from the actual time you need because it follows the UTC time
+#   backup_keep_days: 7
+#   parameters:
+#     - name: max_connections
+#       value: "300"
+#     - name: log_min_duration_statement
+#       value: "1000"

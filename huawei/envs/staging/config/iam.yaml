@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------
+# Staging: IAM groups, users and policies
+# ------------------------------------------------------------------
+# Group and user names are used as written, so they include the environment.
+groups:
+  staging-ci-swr:
+    description: "CI pipelines that push and pull container images"
+    policies:
+      - swr-push-pull
+
+users:
+  staging-github-actions:
+    description: "GitHub Actions service user for SWR"
+    groups:
+      - staging-ci-swr
+    access_key: true     # AK/SK for docker login against SWR (stored in CSMS)
+    console_login: false # service account: no console login
+
+policies:
+  swr-push-pull:
+    description: "Push and pull images in SWR"
+    file: swr-push-pull.json

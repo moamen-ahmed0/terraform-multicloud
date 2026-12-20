@@ -1,0 +1,45 @@
+# ------------------------------------------------------------------
+# Network example: site-to-site VPN
+# ------------------------------------------------------------------
+# Site-to-site IPsec VPN configuration.
+# Keep PSKs out of this file; pass them with vpn_shared_secrets or let Terraform generate them.
+vpn:
+  name: office
+  connect_subnet_name: vpn-subnet
+
+  # Optional: protocols the private ACL allows from the peer subnets (all
+  # ports; security groups still pick them). Default [tcp]. Add udp for
+  # e.g. syslog or DNS, icmp for ping.
+  # peer_protocols: [tcp, udp, icmp]
+
+  connections:
+    office:
+      # The peer's main and backup public VPN endpoints (example IPs).
+      peer_gateway_ip: 203.0.113.10
+      backup_peer_gateway_ip: 203.0.113.20
+
+      # Optional: Huawei allows one customer gateway per peer IP in an account.
+      # If one already exists for an IP (another VPN to the same firewall),
+      # reference it instead of creating one. It is never changed or deleted.
+      # customer_gateway_id: <existing customer gateway ID for peer_gateway_ip>
+      # backup_customer_gateway_id: <existing customer gateway ID for backup_peer_gateway_ip>
+
+      # On-premises networks reachable through this VPN.
+      peer_subnets:
+        - 10.20.0.0/16
+
+      vpn_type: policy
+
+      # Must exactly match the peer firewall's phase 1 and phase 2 configuration.
+      ikepolicy:
+        ike_version: v2
+        authentication_algorithm: sha2-256
+        encryption_algorithm: aes-256
+        dh_group: group19
+        lifetime_seconds: 28000
+
+      ipsecpolicy:
+        authentication_algorithm: sha2-256
+        encryption_algorithm: aes-256
+        pfs: group19
+        lifetime_seconds: 3600

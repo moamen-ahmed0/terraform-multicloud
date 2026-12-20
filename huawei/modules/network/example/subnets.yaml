@@ -1,0 +1,22 @@
+# ------------------------------------------------------------------
+# Network example: subnets
+# ------------------------------------------------------------------
+ subnets:
+  cp-subnet:         { newbits: 12, netnum: 0, is_private: true }
+  cloudflare-subnet: { newbits: 12, netnum: 1, is_private: true } 
+  nat-subnet:        { newbits: 12, netnum: 2, is_private: true } 
+  vpn-subnet:        { newbits: 12, netnum: 3, is_private: true }
+  proxy-subnet:      { newbits: 12, netnum: 4, is_private: true }
+  dns-endpoints-subnet: { newbits: 12, netnum: 5, is_private: true }
+
+  public-lb-subnet:   { newbits: 11, netnum: 16, is_private: false }
+  internal-lb-subnet: { newbits: 11, netnum: 17, is_private: true } 
+
+  public-subnet:        { newbits: 8, netnum: 20, is_private: false } 
+  devops-subnet:        { newbits: 8, netnum: 21, is_private: true } 
+  database-subnet:      { newbits: 8, netnum: 22, is_private: true } 
+  observability-subnet: { newbits: 8, netnum: 23, is_private: true } 
+
+  workload-subnet: { newbits: 4, netnum: 12, is_private: true } 
+  pods-subnet:     { newbits: 4, netnum: 13, is_private: true }
+  

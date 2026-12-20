@@ -1,0 +1,19 @@
+# ------------------------------------------------------------------
+# Production: OKE node pools
+# ------------------------------------------------------------------
+
+node_pools:
+  devops:
+    desired_size: 2
+    min_size: 2
+    max_size: 3
+    instance_type: c9.large.2
+    subnet: "devops-subnet"
+    boot_volume_size: 100
+  workload:
+    desired_size: 3
+    min_size: 3
+    max_size: 6
+    instance_type: c9.xlarge.2
+    subnet: "workload-subnet"
+    boot_volume_size: 100
