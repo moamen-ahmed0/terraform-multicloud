@@ -2,6 +2,8 @@
 # Cloudflare Tunnel module: Terraform and provider versions
 # ------------------------------------------------------------------
 terraform {
+  required_version = ">= 1.17.3"
+
   required_providers {
     huaweicloud = {
       source  = "huaweicloud/huaweicloud"
@@ -9,7 +11,7 @@ terraform {
     }
     tls = {
       source  = "hashicorp/tls"
-      version = "~> 4.4"
+      version = ">= 4.4.2"
     }
   }
 }

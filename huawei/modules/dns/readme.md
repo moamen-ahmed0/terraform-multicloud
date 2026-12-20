@@ -2,6 +2,7 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
 
 ## Providers
@@ -43,5 +44,5 @@ No modules.
 | <a name="output_dns_inbound_endpoint_ips"></a> [dns\_inbound\_endpoint\_ips](#output\_dns\_inbound\_endpoint\_ips) | Static private IP addresses of the DNS Resolver inbound endpoint, for Cloudflare Zero Trust conditional forwarding. |
 | <a name="output_nameservers"></a> [nameservers](#output\_nameservers) | Huawei Cloud public DNS nameservers; configure them with the registrar for GLOBAL zones. |
 | <a name="output_private_zone_ids"></a> [private\_zone\_ids](#output\_private\_zone\_ids) | Map of PRIVATE zone keys to DNS zone IDs. |
-| <a name="output_recordset_ids"></a> [recordset\_ids](#output\_recordset\_ids) | Map of <zone>::<scope>::<name>::<type> to DNS record-set ID. |
-| <a name="output_zone_ids"></a> [zone\_ids](#output\_zone\_ids) | Map of <zone>::<scope> to Huawei Cloud DNS zone ID. |
+| <a name="output_recordset_ids"></a> [recordset\_ids](#output\_recordset\_ids) | Map of &lt;zone&gt;::&lt;scope&gt;::&lt;name&gt;::&lt;type&gt; to DNS record-set ID. |
+| <a name="output_zone_ids"></a> [zone\_ids](#output\_zone\_ids) | Map of &lt;zone&gt;::&lt;scope&gt; to Huawei Cloud DNS zone ID. |

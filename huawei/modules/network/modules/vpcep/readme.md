@@ -2,6 +2,7 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
 
 ## Providers
@@ -32,7 +33,7 @@ No modules.
 | <a name="input_environment"></a> [environment](#input\_environment) | Name of the environment (e.g., prod, dev, test). Used to construct resource names and tags. | `string` | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Optional prefix for resource names, e.g. "acme" gives "acme-staging-...". Use the same value in every module. Default: no prefix. | `string` | `null` | no |
 | <a name="input_obs_gateway_service_id"></a> [obs\_gateway\_service\_id](#input\_obs\_gateway\_service\_id) | Regional OBS gateway VPC endpoint service ID. The default is for af-north-1. | `string` | `"e3f8c008-090c-45a0-b6e1-220ce89093ff"` | no |
-| <a name="input_required_services"></a> [required\_services](#input\_required\_services) | VPCEP services that must resolve before Terraform can proceed. Other supported services are created when available. | `set(string)` | <pre>[<br/>  "swr"<br/>]</pre> | no |
+| <a name="input_required_services"></a> [required\_services](#input\_required\_services) | VPCEP services that must resolve before Terraform can proceed. Other supported services are created when available. | `set(string)` | `["swr"]` | no |
 | <a name="input_subnet_ids"></a> [subnet\_ids](#input\_subnet\_ids) | Map of subnet names to subnet IDs. | `map(string)` | n/a | yes |
 | <a name="input_subnet_name"></a> [subnet\_name](#input\_subnet\_name) | Subnet (a key of subnet\_ids) the interface endpoints are placed in. | `string` | `"devops-subnet"` | no |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | ID of the VPC where the endpoints will be created. | `string` | n/a | yes |

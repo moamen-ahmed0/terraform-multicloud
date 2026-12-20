@@ -2,6 +2,7 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
 
 ## Providers
@@ -33,7 +34,7 @@ No modules.
 | <a name="input_vpc_cidr"></a> [vpc\_cidr](#input\_vpc\_cidr) | VPC CIDR. Source for the intra-VPC ACL ingress rules. | `string` | n/a | yes |
 | <a name="input_vpc_id"></a> [vpc\_id](#input\_vpc\_id) | ID of the VPC | `string` | n/a | yes |
 | <a name="input_vpn_peer_cidrs"></a> [vpn\_peer\_cidrs](#input\_vpn\_peer\_cidrs) | Networks behind the site-to-site VPN. The private ACL allows the vpn\_peer\_protocols from them. | `list(string)` | `[]` | no |
-| <a name="input_vpn_peer_protocols"></a> [vpn\_peer\_protocols](#input\_vpn\_peer\_protocols) | Protocols the private ACL allows from the VPN peers (tcp, udp, icmp), all ports. Security groups still pick the ports. | `list(string)` | <pre>[<br/>  "tcp"<br/>]</pre> | no |
+| <a name="input_vpn_peer_protocols"></a> [vpn\_peer\_protocols](#input\_vpn\_peer\_protocols) | Protocols the private ACL allows from the VPN peers (tcp, udp, icmp), all ports. Security groups still pick the ports. | `list(string)` | `["tcp"]` | no |
 
 ## Outputs
 

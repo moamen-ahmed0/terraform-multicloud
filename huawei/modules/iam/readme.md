@@ -2,14 +2,16 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.9.1 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_huaweicloud"></a> [huaweicloud](#provider\_huaweicloud) | >= 1.101.0 |
-| <a name="provider_random"></a> [random](#provider\_random) | n/a |
+| <a name="provider_random"></a> [random](#provider\_random) | >= 3.9.1 |
 
 ## Modules
 
@@ -49,12 +51,12 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_agency_ids"></a> [agency\_ids](#output\_agency\_ids) | Map of logical agency name -> agency ID |
-| <a name="output_agency_names"></a> [agency\_names](#output\_agency\_names) | Map of logical agency name -> agency name |
-| <a name="output_credential_secret_names"></a> [credential\_secret\_names](#output\_credential\_secret\_names) | Map of user key -> generated CSMS secret names |
-| <a name="output_group_ids"></a> [group\_ids](#output\_group\_ids) | Map of logical group name -> group ID |
-| <a name="output_group_names"></a> [group\_names](#output\_group\_names) | Map of logical group name -> group name |
-| <a name="output_policy_ids"></a> [policy\_ids](#output\_policy\_ids) | Map of logical policy name -> custom policy ID |
-| <a name="output_policy_names"></a> [policy\_names](#output\_policy\_names) | Map of logical policy name -> custom policy name |
-| <a name="output_user_ids"></a> [user\_ids](#output\_user\_ids) | Map of logical user name -> user ID |
-| <a name="output_user_names"></a> [user\_names](#output\_user\_names) | Map of logical user name -> user name |
+| <a name="output_agency_ids"></a> [agency\_ids](#output\_agency\_ids) | Map of logical agency name -&gt; agency ID |
+| <a name="output_agency_names"></a> [agency\_names](#output\_agency\_names) | Map of logical agency name -&gt; agency name |
+| <a name="output_credential_secret_names"></a> [credential\_secret\_names](#output\_credential\_secret\_names) | Map of user key -&gt; generated CSMS secret names |
+| <a name="output_group_ids"></a> [group\_ids](#output\_group\_ids) | Map of logical group name -&gt; group ID |
+| <a name="output_group_names"></a> [group\_names](#output\_group\_names) | Map of logical group name -&gt; group name |
+| <a name="output_policy_ids"></a> [policy\_ids](#output\_policy\_ids) | Map of logical policy name -&gt; custom policy ID |
+| <a name="output_policy_names"></a> [policy\_names](#output\_policy\_names) | Map of logical policy name -&gt; custom policy name |
+| <a name="output_user_ids"></a> [user\_ids](#output\_user\_ids) | Map of logical user name -&gt; user ID |
+| <a name="output_user_names"></a> [user\_names](#output\_user\_names) | Map of logical user name -&gt; user name |

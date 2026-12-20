@@ -32,10 +32,10 @@ No resources.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_nat_gateway_id"></a> [nat\_gateway\_id](#output\_nat\_gateway\_id) | n/a |
+| <a name="output_nat_gateway_id"></a> [nat\_gateway\_id](#output\_nat\_gateway\_id) | NAT gateway ID. |
 | <a name="output_obs_bucket_endpoint_ids"></a> [obs\_bucket\_endpoint\_ids](#output\_obs\_bucket\_endpoint\_ids) | Map containing the regional OBS gateway endpoint ID. |
 | <a name="output_obs_gateway_service_id"></a> [obs\_gateway\_service\_id](#output\_obs\_gateway\_service\_id) | OBS gateway VPCEP service ID used by the network module. |
-| <a name="output_vpc_id"></a> [vpc\_id](#output\_vpc\_id) | ================================================================== Outputs ================================================================== |
+| <a name="output_vpc_id"></a> [vpc\_id](#output\_vpc\_id) | VPC ID. |
 | <a name="output_vpcep_endpoint_ids"></a> [vpcep\_endpoint\_ids](#output\_vpcep\_endpoint\_ids) | Map of VPCEP endpoint IDs keyed by service name. |
 | <a name="output_vpcep_endpoint_ips"></a> [vpcep\_endpoint\_ips](#output\_vpcep\_endpoint\_ips) | Map of VPCEP endpoint IP addresses keyed by service name. |
 | <a name="output_vpn_connection_ids"></a> [vpn\_connection\_ids](#output\_vpn\_connection\_ids) | VPN connection IDs keyed by vpn\_name. |

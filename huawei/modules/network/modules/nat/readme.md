@@ -2,6 +2,7 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
 
 ## Providers
@@ -30,7 +31,7 @@ No modules.
 | <a name="input_environment"></a> [environment](#input\_environment) | Name of the environment (e.g., prod, dev, test). Used to construct resource names and tags. | `string` | n/a | yes |
 | <a name="input_name"></a> [name](#input\_name) | Name applied to the NAT gateway, shared bandwidth, and EIP. | `string` | n/a | yes |
 | <a name="input_name_prefix"></a> [name\_prefix](#input\_name\_prefix) | Optional prefix for resource names, e.g. "acme" gives "acme-staging-...". Use the same value in every module. Default: no prefix. | `string` | `null` | no |
-| <a name="input_snat_subnet_ids"></a> [snat\_subnet\_ids](#input\_snat\_subnet\_ids) | Map of subnets (key => subnet\_id) to configure outbound SNAT rules for. | `map(string)` | `{}` | no |
+| <a name="input_snat_subnet_ids"></a> [snat\_subnet\_ids](#input\_snat\_subnet\_ids) | Map of subnets (key =&gt; subnet\_id) to configure outbound SNAT rules for. | `map(string)` | `{}` | no |
 | <a name="input_spec"></a> [spec](#input\_spec) | NAT gateway size: "1" (small), "2" (medium), "3" (large), "4" (extra-large). | `string` | `"1"` | no |
 | <a name="input_subnet_ids"></a> [subnet\_ids](#input\_subnet\_ids) | Map of subnet names to subnet IDs. | `map(string)` | n/a | yes |
 | <a name="input_subnet_name"></a> [subnet\_name](#input\_subnet\_name) | Subnet (a key of subnet\_ids) the NAT gateway is placed in. | `string` | `"nat-subnet"` | no |

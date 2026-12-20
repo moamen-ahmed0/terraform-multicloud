@@ -2,11 +2,13 @@
 # Network example: outputs
 # ------------------------------------------------------------------
 output "vpc_id" {
-  value = module.network.vpc_id
+  description = "VPC ID."
+  value       = module.network.vpc_id
 }
 
 output "nat_gateway_id" {
-  value = module.network.nat_gateway_id
+  description = "NAT gateway ID."
+  value       = module.network.nat_gateway_id
 }
 
 output "vpcep_endpoint_ids" {

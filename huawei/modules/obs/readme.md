@@ -2,6 +2,7 @@
 
 | Name | Version |
 | ---- | ------- |
+| <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.17.3 |
 | <a name="requirement_huaweicloud"></a> [huaweicloud](#requirement\_huaweicloud) | >= 1.101.0 |
 
 ## Providers
@@ -33,8 +34,8 @@ No modules.
 
 | Name | Description |
 | ---- | ----------- |
-| <a name="output_bucket_domain_names"></a> [bucket\_domain\_names](#output\_bucket\_domain\_names) | Map of logical bucket name -> bucket domain name |
-| <a name="output_bucket_endpoint"></a> [bucket\_endpoint](#output\_bucket\_endpoint) | Map of logical bucket name -> bucket domain name (OBS endpoint) |
-| <a name="output_bucket_ids"></a> [bucket\_ids](#output\_bucket\_ids) | Map of logical bucket name -> bucket ID |
-| <a name="output_bucket_names"></a> [bucket\_names](#output\_bucket\_names) | Map of logical bucket name -> actual bucket name |
-| <a name="output_bucket_regions"></a> [bucket\_regions](#output\_bucket\_regions) | Map of logical bucket name -> region |
+| <a name="output_bucket_domain_names"></a> [bucket\_domain\_names](#output\_bucket\_domain\_names) | Map of logical bucket name -&gt; bucket domain name |
+| <a name="output_bucket_endpoint"></a> [bucket\_endpoint](#output\_bucket\_endpoint) | Map of logical bucket name -&gt; bucket domain name (OBS endpoint) |
+| <a name="output_bucket_ids"></a> [bucket\_ids](#output\_bucket\_ids) | Map of logical bucket name -&gt; bucket ID |
+| <a name="output_bucket_names"></a> [bucket\_names](#output\_bucket\_names) | Map of logical bucket name -&gt; actual bucket name |
+| <a name="output_bucket_regions"></a> [bucket\_regions](#output\_bucket\_regions) | Map of logical bucket name -&gt; region |
